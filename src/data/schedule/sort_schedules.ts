@@ -64,6 +64,24 @@ const sortByState = (
   return 0;
 };
 
+// Sorting by state and by the attribute active, applied on every render: both can change without a
+// scheduler event (switch toggled, conditions changed). Stable, so the order from sortSchedules
+// (relative-time or title) is kept within each group.
+export const sortByLiveState = (schedules: ScheduleStorageEntry[], config: CardConfig, hass: HomeAssistant) => {
+  const sortingOptions = [config.sort_by].flat();
+
+  if (sortingOptions.includes('state')) {
+    schedules = [...schedules].sort((a, b) => sortByState(a, b, hass, sortingOptions.includes('relative-time')));
+  }
+
+  if (sortingOptions.includes('active')) {
+    const isActive = (schedule: ScheduleStorageEntry) => hass.states[schedule.entity_id!]?.attributes.active === true;
+    schedules = [...schedules.filter((e) => isActive(e)), ...schedules.filter((e) => !isActive(e))];
+  }
+
+  return schedules;
+};
+
 export const sortSchedules = (schedules: ScheduleStorageEntry[], config: CardConfig, hass: HomeAssistant) => {
   const sortingOptions = [config.sort_by].flat();
 
@@ -75,10 +93,6 @@ export const sortSchedules = (schedules: ScheduleStorageEntry[], config: CardCon
     schedules = schedules.sort((a, b) =>
       sortByTitle(a, b, config.display_options?.primary_info || DEFAULT_PRIMARY_INFO_DISPLAY, hass, config.customize)
     );
-  }
-
-  if (sortingOptions.includes('state')) {
-    schedules = schedules.sort((a, b) => sortByState(a, b, hass, sortingOptions.includes('relative-time')));
   }
 
   return schedules;

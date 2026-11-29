@@ -24,6 +24,7 @@ export class SchedulerItemRow extends LitElement {
       const stateObj = this.hass.states[this.schedule.entity_id!];
       if (!stateObj) return html``;
       const disabled = ['off', 'completed'].includes(stateObj.state);
+      const active = !disabled && stateObj.attributes.active === true;
       const nextAction = this.schedule.entries[0].slots[this.schedule.next_entries[0] || 0].actions[0];
 
       let icon = computeActionIcon(nextAction, this.config.customize);
@@ -40,7 +41,11 @@ export class SchedulerItemRow extends LitElement {
       if (hasRemovedEntity) icon = 'mdi:help';
 
       return html`
-        <ha-icon icon="${icon}" @click=${this._handleIconClick} class="${disabled ? 'disabled' : ''}"></ha-icon>
+        <ha-icon
+          icon="${icon}"
+          @click=${this._handleIconClick}
+          class="${disabled ? 'disabled' : active ? 'active' : ''}"
+        ></ha-icon>
 
         <div
           class="info ${disabled ? 'disabled' : ''} ${hasRemovedEntity ? 'defective' : ''}"
@@ -164,6 +169,9 @@ export class SchedulerItemRow extends LitElement {
         cursor: pointer;
         align-items: center;
         justify-content: center;
+      }
+      ha-icon.active {
+        color: var(--scheduler-active-icon-color, var(--state-switch-active-color, var(--state-active-color)));
       }
       ha-icon.disabled {
         color: var(--disabled-text-color);

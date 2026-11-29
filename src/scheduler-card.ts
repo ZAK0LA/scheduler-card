@@ -11,7 +11,7 @@ import { CARD_VERSION, defaultIntervalConfig, defaultSingleTimerConfig, defaultT
 import { validateConfig } from './data/validate_config';
 import { localize } from './localize/localize';
 import { isIncludedSchedule } from './data/schedule/is_included_schedule';
-import { sortSchedules } from './data/schedule/sort_schedules';
+import { sortByLiveState, sortSchedules } from './data/schedule/sort_schedules';
 import { fetchScheduleItem } from './data/store/fetch_item';
 import { fireEvent } from './lib/fire_event';
 import { hassLocalize } from './localize/hassLocalize';
@@ -136,7 +136,7 @@ export class SchedulerCard extends LitElement {
   }
 
   render() {
-    let items: ScheduleStorageEntry[] = [...(this.schedules || [])];
+    let items: ScheduleStorageEntry[] = sortByLiveState([...(this.schedules || [])], this._config, this.hass!);
     let includedItems = items.filter((e) => isIncludedSchedule(e, this._config));
     let excludedItems = items.filter((e) => !isIncludedSchedule(e, this._config));
 

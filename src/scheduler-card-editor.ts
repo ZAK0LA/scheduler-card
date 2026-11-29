@@ -365,7 +365,7 @@ export class SchedulerCardEditor extends LitElement {
 
   private _setSortBy(value: string) {
     let config = [this._config?.sort_by || DEFAULT_SORT_BY].flat();
-    config = config.filter((e) => e == 'state');
+    config = config.filter((e) => ['state', 'active'].includes(e));
     if (!config.includes(value)) config = [...config, value];
     this._updateConfig({ sort_by: config });
   }
