@@ -6,6 +6,7 @@ import { getEntityIcon } from '../data/store/entity_icon';
 import { HomeAssistant } from '../lib/types';
 import { computeScheduleDisplay } from '../data/format/compute_schedule_display';
 import { unsafeHTML } from 'lit/directives/unsafe-html';
+import { live } from 'lit/directives/live.js';
 import { computeEntityIcon } from '../data/format/compute_entity_icon';
 import { computeDomain } from '../lib/entity';
 
@@ -60,7 +61,7 @@ export class SchedulerItemRow extends LitElement {
           ${
             this.config.show_toggle_switches !== false
               ? html`<ha-switch
-                  ?checked=${['on', 'triggered'].includes(stateObj.state || '')}
+                  .checked=${live(['on', 'triggered'].includes(stateObj.state || ''))}
                   ?disabled=${stateObj.state == 'completed'}
                   @change=${this._toggleEnableDisable}
                 ></ha-switch>`
