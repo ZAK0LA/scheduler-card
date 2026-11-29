@@ -64,6 +64,14 @@ const sortByState = (
   return 0;
 };
 
+// Stable: keeps the order from sortSchedules within the active and the inactive group.
+// Applied on every render, because the attribute active can change without a scheduler event (conditions).
+export const sortActiveFirst = (schedules: ScheduleStorageEntry[], config: CardConfig, hass: HomeAssistant) => {
+  if (![config.sort_by].flat().includes('active')) return schedules;
+  const isActive = (schedule: ScheduleStorageEntry) => hass.states[schedule.entity_id!]?.attributes.active === true;
+  return [...schedules.filter((e) => isActive(e)), ...schedules.filter((e) => !isActive(e))];
+};
+
 export const sortSchedules = (schedules: ScheduleStorageEntry[], config: CardConfig, hass: HomeAssistant) => {
   const sortingOptions = [config.sort_by].flat();
 

@@ -192,6 +192,18 @@ export class SchedulerCardEditor extends LitElement {
           </div>
         </div>
 
+        <div class="two-columns">
+          <div class="column">
+            <ha-formfield label="${localize('ui.panel.card_editor.fields.sort_by.options.active', this.hass)}">
+              <ha-checkbox
+                ?checked=${[this._config.sort_by || DEFAULT_SORT_BY].flat().includes('active')}
+                @change=${this._setSortByActive}
+              >
+              </ha-checkbox>
+            </ha-formfield>
+          </div>
+        </div>
+
         <span>${localize('ui.panel.card_editor.fields.display_format_primary.heading', this.hass)}</span>
 
         <div class="two-columns">
@@ -341,8 +353,15 @@ export class SchedulerCardEditor extends LitElement {
 
   private _setSortBy(value: string) {
     let config = [this._config?.sort_by || DEFAULT_SORT_BY].flat();
-    config = config.filter((e) => e == 'state');
+    config = config.filter((e) => ['state', 'active'].includes(e));
     if (!config.includes(value)) config = [...config, value];
+    this._updateConfig({ sort_by: config });
+  }
+
+  private _setSortByActive(ev: Event) {
+    const checked = (ev.target as HTMLInputElement).checked;
+    let config = [this._config?.sort_by || DEFAULT_SORT_BY].flat().filter((e) => e != 'active');
+    if (checked) config = ['active', ...config];
     this._updateConfig({ sort_by: config });
   }
 
