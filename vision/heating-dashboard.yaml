@@ -59,7 +59,9 @@ views:
             show_editor_mode_button: false     # #1159
             show_sun_mode_button: false        # #1228
             time_step: 15
-            sort_by: title
+            sort_by:                           # #1238
+              - active
+              - title
             display_options:
               primary_info: "{name}"
               secondary_info: "{days} · {time}"
@@ -107,7 +109,9 @@ views:
             show_editor_mode_button: false
             show_sun_mode_button: false
             time_step: 15
-            sort_by: title
+            sort_by:
+              - active
+              - title
             display_options:
               primary_info: "{name}"
               secondary_info: "{days} · {time}"

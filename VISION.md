@@ -25,7 +25,7 @@ The dashboard designer decides what each card shows. Household members get a das
 
 ![Heating dashboard with two rooms](vision/img/1-heating-dashboard.png)
 
-- Each room shows its thermostat, whether a comfort period applies right now, and its list of comfort periods.
+- Each room shows its thermostat, whether a comfort period applies right now, and its list of comfort periods. The period that applies right now is highlighted and listed first.
 - The periods have names and icons, and they follow the household's rhythm: workdays, the evening before a day off, days off, the last day off before work. Public holidays come from the Workday integration.
 - Outside a comfort period, the room goes back to eco. That rule is the designer's automation. It is based on whether a schedule of the room is currently active, so nobody has to keep a template in sync with the schedules.
 
@@ -92,6 +92,7 @@ display_options:
 | Regular and last workdays / days off | | [#562](https://github.com/nielsfaber/scheduler-component/issues/562), builds on PR [#561](https://github.com/nielsfaber/scheduler-component/pull/561) (holidays for future dates) |
 | `active` attribute: the schedule applies right now | | [#563](https://github.com/nielsfaber/scheduler-component/issues/563) |
 | Show in the list which schedule applies right now | [#1233](https://github.com/nielsfaber/scheduler-card/issues/1233) | uses [#563](https://github.com/nielsfaber/scheduler-component/issues/563) |
+| Highlight the schedules that apply right now and list them first | [#1238](https://github.com/nielsfaber/scheduler-card/issues/1238) | uses [#563](https://github.com/nielsfaber/scheduler-component/issues/563) |
 
 Two larger proposals are not part of the working setup yet:
 
