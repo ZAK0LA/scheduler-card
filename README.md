@@ -586,6 +586,8 @@ Supported options for `display_options`:
 | `secondary_info` | string or list | `relative-time`                                  | Displayed text on the second line<br>Choose from the properties below. |
 | `icon`           | string         | "action"                                         | Choose which icon is displayed (`action` or `entity`)                  |
 
+The icon is highlighted while the schedule applies right now (its switch has the attribute `active: true`), in the same color as an active switch in entity cards. To use another color, set `--scheduler-active-icon-color` in your theme.
+
 For creating multiple lines, enter a list of multiple properties. Empty items will be automatically skipped.
 
 For combining multiple properties in a single line, use wildcards (with property in brackets). Make sure to wrap your text in quotes.
