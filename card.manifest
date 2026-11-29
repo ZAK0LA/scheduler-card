@@ -28,6 +28,7 @@ merge    origin/fix/1164-exclude-actions                  1232
 merge    origin/feature/1231-default-actions-editor       -      needs 1225
 merge    origin/feature/1233-active-display-item          -      needs component 563
 merge    origin/feature/1238-active-highlight             -      needs component 563
+merge    origin/fix/switch-live-checked                   -      upstream bug, issue not filed yet
 
 version  zak
 build    dist  npm run rollup
