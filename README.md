@@ -6,6 +6,7 @@ Przepis na gałąź `integration` w forkach ZAK0LA/scheduler-card i ZAK0LA/sched
 - `card.manifest`, `component.manifest`: lista kroków, czytana od góry do dołu.
 - `patches/card/`: małe poprawki, które istnieją tylko w forku (łączą dwie funkcje ze sobą).
 - `integration.sh`: skrypt. Nigdy nic nie wypycha.
+- `rerere/card/`, `rerere/component/`: kopia zapamiętanych rozwiązań konfliktów (git rerere).
 
 ## Kiedy maintainer coś przyjmie albo odrzuci
 
@@ -20,6 +21,12 @@ Przepis na gałąź `integration` w forkach ZAK0LA/scheduler-card i ZAK0LA/sched
 Konflikt, którego rerere nie zna: skrypt się zatrzymuje. Rozwiąż go, zrób `git add` (bez commita) i uruchom
 `./integration.sh card continue`. Albo `./integration.sh card abort` wraca do kopii zapasowej.
 Rerere zapamiętuje rozwiązanie, więc następna przebudowa przejdzie ten krok sama.
+
+Rozwiązania rerere są tylko lokalnie w `.git/rr-cache`. `rebuild` na początku dogrywa z `rerere/<target>/`
+te, których repo nie ma (np. na nowym codespace), a po udanej przebudowie kopiuje tam rozwiązane wpisy:
+zrób commit katalogu `rerere/` razem z resztą zmian. Ręcznie: `./integration.sh card rerere-save` i
+`./integration.sh card rerere-restore`. Skrypt ustawia też `gc.rerereResolved = 3650`, żeby `git gc`
+nie usuwał rozwiązań nieużywanych przez 60 dni.
 
 ## Zasady
 

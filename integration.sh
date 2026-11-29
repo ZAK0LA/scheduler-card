@@ -19,9 +19,12 @@ Commands:
                      in the branch, upstream PR state, local branch differs from origin;
                      plus origin branches the manifest does not mention
   rebuild            tag a backup, reset the branch to base, replay the manifest
+                     (restores missing rerere resolutions first, saves them when done)
   continue           after resolving a conflict by hand: finish that step, replay the rest
   abort              stop a rebuild, reset the branch to its backup tag
   compare [REF]      diff REF (default: the latest backup tag) against the branch, without dist/
+  rerere-save        copy the repo's resolved rerere entries to rerere/<target>/ in this repo
+  rerere-restore     copy entries from rerere/<target>/ that the repo does not have yet
 
 Options:
   --repo DIR         worktree to work in (default: repo from the manifest)
@@ -214,9 +217,53 @@ EOF
     fi
   done
   rm -f "$(state_file)"
+  rerere_save
   info "done: $BRANCH = $(g rev-parse --short HEAD), backup $BACKUP"
   info "check with: $0 $TARGET compare${OPT_REPO:+ --repo $OPT_REPO}${OPT_BRANCH:+ --branch $OPT_BRANCH}"
   info "nothing was pushed"
+}
+
+# ---------- rerere ----------
+# The recorded conflict resolutions live only in .git/rr-cache of the repo. A copy of the resolved
+# entries (preimage*/postimage*) is kept in rerere/<target>/ here, so a new codespace can rebuild
+# without resolving every conflict again.
+
+rr_repo() { git_path rr-cache; }
+rr_meta() { echo "$META_DIR/rerere/$TARGET"; }
+
+rerere_setup() {
+  g config rerere.enabled true
+  # git gc drops resolutions unused for 60 days by default; integration conflicts can stay that long.
+  g config gc.rerereResolved 3650
+}
+
+rerere_save() {
+  local src dst e id n=0
+  src=$(rr_repo) dst=$(rr_meta)
+  [[ -d $src ]] || { info "rerere: no rr-cache in $REPO"; return 0; }
+  mkdir -p "$dst"
+  for e in "$src"/*/; do
+    e=${e%/} id=${e##*/}
+    compgen -G "$e/postimage*" >/dev/null || continue
+    mkdir -p "$dst/$id"
+    cp -p "$e"/preimage* "$e"/postimage* "$dst/$id/"
+    n=$((n + 1))
+  done
+  info "rerere: $n resolutions copied to ${dst#"$META_DIR"/} (commit them in $META_DIR)"
+}
+
+rerere_restore() {
+  local src dst e id n=0
+  src=$(rr_meta) dst=$(rr_repo)
+  [[ -d $src ]] || return 0
+  mkdir -p "$dst"
+  for e in "$src"/*/; do
+    e=${e%/} id=${e##*/}
+    [[ -d $dst/$id ]] && continue
+    cp -rp "$e" "$dst/$id"
+    n=$((n + 1))
+  done
+  ((n == 0)) || info "rerere: $n resolutions restored into $(rr_repo)"
 }
 
 # ---------- commands ----------
@@ -225,6 +272,8 @@ cmd_rebuild() {
   check_branch
   check_clean
   [[ ! -f $(state_file) ]] || die "a rebuild is already in progress: use continue or abort"
+  rerere_setup
+  rerere_restore
   g fetch --all --prune --quiet
   BACKUP="integration-backup/$TARGET-$(date +%Y%m%d-%H%M%S)"
   g tag "$BACKUP" HEAD
@@ -351,5 +400,7 @@ case $CMD in
   continue) cmd_continue ;;
   abort) cmd_abort ;;
   compare) cmd_compare "${ARGS[@]}" ;;
+  rerere-save) rerere_setup; rerere_save ;;
+  rerere-restore) rerere_setup; rerere_restore ;;
   *) usage; exit 1 ;;
 esac
