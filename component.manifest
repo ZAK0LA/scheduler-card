@@ -10,6 +10,7 @@ upstream  nielsfaber/scheduler-component
 merge    origin/fix/210-holiday-aware-next-trigger        561
 merge    origin/feature/562-day-scopes                    -      contains 210
 merge    origin/feature/563-active-attribute              -
+merge    origin/fix/1242-midnight-end                     -      card #1242 (component bug)
 
 # Left out on purpose:
 #   origin/feature/564-exit-actions      unlikely to be accepted upstream
