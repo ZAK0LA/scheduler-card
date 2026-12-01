@@ -156,19 +156,30 @@ step_patch() {
 }
 
 step_version() {
-  local suffix=$1 file=src/const.ts base_ver prev n new
-  base_ver=$(g show "$BASE:$file" | sed -nE "s/.*CARD_VERSION = '([^']+)'.*/\1/p")
-  [[ -n $base_ver ]] || die "no CARD_VERSION in $BASE:$file"
+  local suffix=$1 file pattern base_ver prev n new
+  if [[ $TARGET == card ]]; then
+    file=src/const.ts
+    pattern="s/.*CARD_VERSION = '([^']+)'.*/\1/p"
+  else
+    file=custom_components/scheduler/manifest.json
+    pattern='s/.*"version": *"([^"]+)".*/\1/p'
+  fi
+  base_ver=$(g show "$BASE:$file" | sed -nE "$pattern")
+  [[ -n $base_ver ]] || die "no version in $BASE:$file"
   n=$VERSION_N
   if [[ -z $n ]]; then
-    prev=$(g show "$BACKUP:$file" 2>/dev/null | sed -nE "s/.*CARD_VERSION = '[^']*-$suffix\.([0-9]+)'.*/\1/p")
+    prev=$(g show "$BACKUP:$file" 2>/dev/null | sed -nE "$pattern" | sed -nE "s/.*-$suffix\.([0-9]+)$/\1/p")
     n=$((${prev:-0} + 1))
   fi
   new="$base_ver-$suffix.$n"
   info "version $new"
-  sed -i -E "s/(CARD_VERSION = ')[^']+(')/\1$new\2/" "$REPO/$file" || return 1
+  if [[ $TARGET == card ]]; then
+    sed -i -E "s/(CARD_VERSION = ')[^']+(')/\1$new\2/" "$REPO/$file" || return 1
+  else
+    sed -i -E "s/(\"version\": *\")[^\"]+(\")/\1$new\2/" "$REPO/$file" || return 1
+  fi
   g add -- "$file" || return 1
-  g commit --quiet -m "integration: mark the card version as $new" -m "$TRAILER"
+  g commit --quiet -m "integration: mark the $TARGET version as $new" -m "$TRAILER"
 }
 
 step_build() {

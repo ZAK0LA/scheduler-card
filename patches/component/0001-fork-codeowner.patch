@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ZAK0LA <jaroslaw.zakolski@gmail.com>
+Date: Tue, 1 Dec 2026 23:55:56 +0000
+Subject: [PATCH] integration: set the fork owner as codeowner
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ custom_components/scheduler/manifest.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/custom_components/scheduler/manifest.json b/custom_components/scheduler/manifest.json
+index 0a1b511..9f8ac5b 100755
+--- a/custom_components/scheduler/manifest.json
++++ b/custom_components/scheduler/manifest.json
+@@ -2,7 +2,7 @@
+   "domain": "scheduler",
+   "name": "Scheduler",
+   "codeowners": [
+-    "@nielsfaber"
++    "@ZAK0LA"
+   ],
+   "config_flow": true,
+   "dependencies": [
